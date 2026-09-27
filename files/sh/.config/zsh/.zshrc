@@ -66,6 +66,10 @@ fi
 ## }}}
 ## {{{ Alias
 alias reload="exec zsh"
+help() {
+  setopt local_options pipefail
+  bash -c 'help "$@"' help "$@" | ${PAGER-less}
+}
 ## }}}
 ## {{{ Prompt
 
