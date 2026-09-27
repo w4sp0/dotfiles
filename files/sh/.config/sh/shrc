@@ -366,6 +366,20 @@ _get_theme_mode(){
   esac
 }
 
+## A new xterm takes its colors from X resources, and the first one of a
+## qube can start before xprofile has merged the colors saved by theme(1).
+## Paint this terminal in the saved mode rather than trust them. Not inside
+## tmux, which would swallow the sequences and whose outer terminal theme(1)
+## already paints, nor over ssh, where the terminal is not ours to recolor.
+if test "${color_prompt-}" = "yes" && test -z "${TMUX-}" &&
+  test -z "${SSH_TTY-}" && has theme
+then
+  case "${TERM-}" in
+    xterm*|rxvt*) theme tty;;
+    *) ;;
+  esac
+fi
+
 ## Load the dircolors database matching the current mode. Kept a function
 ## so that shells already running can follow a switch, see the precmd hook
 ## in zshrc.

@@ -73,6 +73,7 @@ Commands:
   toggle        Switch to whichever mode is not active.
   status        Print the current mode. Default when no command is given.
   reload        Re-apply the current mode, after editing a theme file.
+  tty           Paint only this terminal in the current mode.
   -h, --help    Show this help.
 
 What it changes:
@@ -239,9 +240,9 @@ apply_tmux(){
   fi
 }
 
-set_mode(){
-  new_mode="${1}"
-  case "${new_mode}" in
+## Load the colors of mode $1 into bg, fg, cursor and palette.
+load_colors(){
+  case "${1}" in
     dark)
       bg="${dark_bg}"; fg="${dark_fg}"; cursor="${dark_cursor}"
       palette="${dark_palette}"
@@ -250,8 +251,27 @@ set_mode(){
       bg="${light_bg}"; fg="${light_fg}"; cursor="${light_cursor}"
       palette="${light_palette}"
       ;;
-    *) die "unknown mode '${new_mode}'";;
+    *) die "unknown mode '${1}'";;
   esac
+}
+
+## Paint only the terminal this runs in, leaving the mode, xrdb and tmux
+## alone. shrc calls it as each interactive shell starts: a new xterm takes
+## its colors from X resources, and the first xterm of a qube can start
+## before xprofile has merged the saved ones.
+## stderr is redirected first so that a missing controlling terminal fails
+## quietly: the shell reports a failed redirection on the stderr in effect.
+apply_own_tty(){
+  load_colors "$(get_mode)"
+  own_palette="$(palette_sequence "${palette}")"
+  printf '%s\033]10;%s\007\033]11;%s\007\033]12;%s\007' \
+    "${own_palette}" "${fg}" "${bg}" "${cursor}" \
+    2>/dev/null > /dev/tty || true
+}
+
+set_mode(){
+  new_mode="${1}"
+  load_colors "${new_mode}"
 
   ## A short palette would leave the tail of the previous one in place,
   ## which is confusing to debug from the outside. Fail loudly instead.
@@ -278,6 +298,7 @@ case "${1:-status}" in
     set_mode "${mode}" >/dev/null
     ;;
   dark|light) set_mode "${1}" >/dev/null;;
+  tty) apply_own_tty;;
   toggle)
     mode="$(get_mode)"
     case "${mode}" in
