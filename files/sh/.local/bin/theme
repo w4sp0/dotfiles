@@ -22,15 +22,15 @@ default_mode="dark"
 ## Background, foreground and cursor per mode. The 16 color palette is left
 ## at the terminal defaults on purpose.
 ##
-## Light is a neutral grey rather than white, with graphite instead of
-## black: roughly 6.3:1 contrast against the 21:1 of black on white. Both
-## values are pure greys, so nothing in the theme carries a colour cast.
+## Light is a neutral grey rather than white, with near black ink:
+## roughly 9.6:1 contrast against the 21:1 of black on white. Both values
+## are pure greys, so nothing in the theme carries a colour cast.
 dark_bg="#000000"
 dark_fg="#ffffff"
 dark_cursor="#ffffff"
-light_bg="#d4d4d4"
-light_fg="#474747"
-light_cursor="#6b6b6b"
+light_bg="#c2c2c2"
+light_fg="#1c1c1c"
+light_cursor="#5f5f5f"
 
 ## The 16 colour palette, colour0 through colour15 in order. Both modes
 ## must be defined: the palette lives in the terminal, not in the theme, so
@@ -43,11 +43,11 @@ dark_palette="
   #7f7f7f #ff0000 #00ff00 #ffff00 #5c5cff #ff00ff #00ffff #ffffff
 "
 
-## Light is muted to roughly 4.5:1 against the grey ground. Slot 8 is the
-## dim grey the prompt frame and comments are drawn in, so it tracks the
-## background: it moved a step darker when the ground did, to hold the
-## same separation. Two departures from the usual mapping, both for
-## legibility rather than fidelity:
+## Light is muted to roughly 4.5:1 against the grey ground, and each slot
+## holds its contrast when the ground moves. Slots 7, 8 and 15 are the
+## prompt's user, frame and directory, set by eye against the near black
+## text rather than by ratio. Two departures from the usual mapping, both
+## for legibility rather than fidelity:
 ##
 ##   colour7 and colour15, nominally white, are dark. Programs use them as
 ##   "bright foreground", which on a light ground has to mean dark ink or
@@ -57,8 +57,8 @@ dark_palette="
 ##   colour3 and colour11, nominally yellow, are amber. Yellow at any
 ##   useful lightness is illegible here.
 light_palette="
-  #4a4a4a #a03028 #4f6f3a #8a6a20 #37568c #79418a #3a6b6b #646464
-  #808080 #8a1f18 #3c5a28 #6f5210 #26407a #642f75 #2b5757 #303030
+  #3e3e3e #8c2922 #456233 #7b5e1b #2f4a7a #693878 #325e5e #3b3b3b
+  #5f5f5f #751913 #334d21 #60470d #1e3466 #542662 #244a4a #000000
 "
 
 show_help(){
