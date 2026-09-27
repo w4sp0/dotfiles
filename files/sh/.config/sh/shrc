@@ -456,21 +456,20 @@ _git_prompt_info(){
   test "${ref-}" || ref="$(git rev-parse HEAD 2>/dev/null | cut -c 1-7)"
   test "${ref-}" || return
   case "${color_support-}" in
-    256|$((1 << 24))) branchcolor="$(printf '%b' "\033[38;5;31m")";;
-    88) branchcolor="$(printf '%b' "\033[38;5;22m")";;
-    [1-9]*) branchcolor="${_t_bold}${_t_setaf_4}";;
+    256|88|$((1 << 24))) branchcolor="$(printf '%b' "\033[38;5;8m")";;
+    [1-9]*) branchcolor="${_t_setaf_7}";;
     *) branchcolor="";;
   esac
   if test -n "${ZSH_VERSION-}"; then
     # shellcheck disable=2016
     if test "${color_prompt-}" = "yes"; then
-      print -Pn '(%%{${branchcolor}%%}%20>...>${ref}%<<%%{${_t_sgr0}%%})'
+      print -Pn '%%{${branchcolor}%%}(%20>...>${ref}%<<)%%{${_t_sgr0}%%}'
     else
       print -Pn '(%20>...>${ref}%<<)'
     fi
   else
     if test "${color_prompt-}" = "yes"; then
-      printf '%s' "(${branchcolor}${ref}${_t_sgr0})"
+      printf '%s' "${branchcolor}(${ref})${_t_sgr0}"
     else
       printf '%s' "(${ref})"
     fi
@@ -480,17 +479,13 @@ _git_prompt_info(){
 
 # shellcheck disable=SC2034
 case "${color_support-}" in
-  256|$((1 << 24)))
-    usercolor="$(printf '%b' "\033[38;5;184m")"
-    dircolor="$(printf '%b' "\033[38;5;27m")"
-    ;;
-  88)
-    usercolor="$(printf '%b' "\033[38;5;56m")"
-    dircolor="$(printf '%b' "\033[38;5;23m")"
+  256|88|$((1 << 24)))
+    usercolor="$(printf '%b' "\033[38;5;7m")"
+    dircolor="$(printf '%b' "\033[38;5;15m")"
     ;;
   [1-9]*)
-    usercolor="${_t_bold}${_t_setaf_3}"
-    dircolor="${_t_bold}${_t_setaf_4}"
+    usercolor="${_t_setaf_7}"
+    dircolor="${_t_bold}${_t_setaf_7}"
     ;;
   *)
     usercolor=""
@@ -506,7 +501,7 @@ esac
 # shellcheck disable=SC2034
 uid="$(id -u)"
 if test "${uid}" = "0"; then
-  usercolor="${_t_bold}${_t_setaf_7}"
+  usercolor="${_t_setaf_1}"
   ps1_symbol="#"
 fi
 unset uid
