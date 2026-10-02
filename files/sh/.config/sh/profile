@@ -82,7 +82,11 @@ if has fd; then
 elif has fdind; then
   FZF_DEFAULT_COMMAND='fdfind --type=f --hidden --exclude=.git'
 fi
-FZF_DEFAULT_OPTS="--layout=reverse --height 40%"
+FZF_DEFAULT_OPTS="--layout=reverse --height 40%
+  --color=fg:#353535,bg:#eeeeee,hl:#353535
+  --color=fg+:#353535,bg+:#e8e8e8,hl+:#353535
+  --color=info:#353535,prompt:#353535,pointer:#353535
+  --color=marker:#353535,spinner:#353535,header:#353535"
 FZF_TMUX=1
 export FZF_DEFAULT_COMMAND FZF_DEFAULT_OPTS FZF_TMUX
 
