@@ -223,3 +223,10 @@ Xcolorsel*displayFormat: #rrggbb
 
 !## ROFI
 rofi.font: MONOSPACE bold 14
+
+!## THEME
+#if __has_include(".local/state/theme/xresources")
+#include ".local/state/theme/xresources"
+#elif __has_include("../../.local/state/xresources")
+#include "../../.local/state/theme/xresources"
+#endif

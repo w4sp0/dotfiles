@@ -176,6 +176,16 @@ function! s:theme_background() abort
 endfunction
 
 autocmd VimEnter * nested if !has('gui_running') | set noicon | let &background = s:theme_background() | endif
+function! s:theme_follow(timer) abort
+  let l:background = s:theme_background()
+  if !has('gui_running') && &background !=# l:background
+    let &background = l:background
+  endif
+endfunction
+if has('timers') && !exists('s:theme_timer')
+  let s:theme_timer = timer_start(2000, function('s:theme_follow'), {'repeat': -1})
+endif
+
 autocmd ColorScheme quiet if !has('gui_running')
   \ | hi Normal guibg=NONE ctermbg=NONE
   \ | hi TabLineFill guibg=NONE ctermbg=NONE
