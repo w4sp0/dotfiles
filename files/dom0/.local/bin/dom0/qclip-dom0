@@ -1,0 +1,75 @@
+## SPDX-FileCopyrightText: 2026 Radek Janik <cyberwassp@gmail.com>
+##
+## SPDX-License-Indentifier: AGPL-3.0-or-later
+
+#!/usr/bin/python3
+"""Copy the text selected in dom0 to the Qubes global clipboard.
+
+Does the same as "Copy dom0 clipboard" in the clipboard tray icon of Qubes 4.3
+(qui/clipboard.py). One way only: nothing is ever pasted into dom0.
+"""
+import fcntl
+import json
+import os
+import subprocess
+import sys
+import time
+
+import gi
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+BASE = "/var/run/qubes/qubes-clipboard.bin"
+LOCK = "/var/run/qubes/appviewer.lock"
+LIMIT = 256000
+
+
+def stop(message):
+    subprocess.run(["notify-send", "Global clipboard", message], check=False)
+    sys.exit(1)
+
+
+def selected():
+    """The marked text, or else what was last copied in dom0."""
+    for selection in (Gdk.SELECTION_PRIMARY, Gdk.SELECTION_CLIPBOARD):
+        text = Gtk.Clipboard.get(selection).wait_for_text()
+        if text:
+            return text.encode("utf-8")
+    return b""
+
+
+def write(suffix, data):
+    with open(BASE + suffix, "wb") as file:
+        file.write(data)
+
+
+def main():
+    data = selected()
+    if not data:
+        stop("Nothing is selected in dom0.")
+    if len(data) > LIMIT:
+        stop("The selection in dom0 is too large.")
+    # The time of the X server, in milliseconds. Qubes refuses to paste if the
+    # copy seems newer than the paste.
+    now = (time.monotonic_ns() // 1_000_000) & 0xFFFFFFFF
+    metadata = {
+        "vmname": "dom0", "xevent_timestamp": now, "successful": 1,
+        "copy_action": 1, "paste_action": 0, "malformed_request": 0,
+        "oversized_request": 0, "cleared": 0, "qrexec_clipboard": 0,
+        "sent_size": len(data), "buffer_size": LIMIT,
+        "protocol_version_xside": 65544, "protocol_version_vmside": 65544,
+    }
+    # The gui daemon reads this line by line, so keep one key on each line.
+    lines = json.dumps(metadata, indent=0, separators=(",", ":")) + "\n"
+    os.umask(0o002)
+    lock = os.open(LOCK, os.O_RDWR | os.O_CREAT, 0o666)
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    write("", data)
+    write(".xevent", str(now).encode())
+    write(".metadata", lines.encode())
+    write(".source", b"dom0")  # last, because the tray icon watches it
+
+
+if __name__ == "__main__":
+    main()

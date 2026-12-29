@@ -336,6 +336,19 @@ vnoremap <C-Insert> "+y
 noremap  <script> <S-Insert> "+gP
 noremap! <script> <S-Insert> <C-R><C-R>+
 
+if !has('clipboard_working') && executable('xclip')
+  function! s:ToClipboard() abort
+    call system('xclip -i -sel clip >/dev/null 2>&1', getreg('"'))
+  endfunction
+  vnoremap <silent> <S-Del> d:call <SID>ToClipboard()<CR>
+  vnoremap <silent> <S-Insert> y:call <SID>ToClipboard()<CR>
+endif
+
+if &term =-# '\(tmux\|screen\)'
+  execute "set <Insert>=\e[2;*-"
+  execute "set <Del>=\e[3;*-"
+endif
+
 nnoremap <Space>r :source $MYVIMRC<Bar>filetype detect<Bar>doau VimEnter<CR>
 
 let s:toggle_hide_all = 0

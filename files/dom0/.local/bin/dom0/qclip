@@ -1,0 +1,32 @@
+#!/bin/sh
+
+## SPDX-FileCopyrightText: 2026 Radek Janik <cyberwassp@gmail.com>
+##
+## SPDX-License-Identifier: AGPL-3.0-or-later
+
+set -eu
+
+copy_key="ctrl+Insert"
+cut_key="ctrl+Delete"
+paste_key="shift+Insert"
+
+wait="0.3"
+
+press() {
+  xdotool key --clearmodifiers "$1";
+}
+
+sleep 0.5
+win="$(xdotool getactivewindow)"
+
+if ! xprop -id "${win}" _QUBES_VMNAME | grep -q '= "'; then
+  test "${1-}" = copy || exit 0
+  exec "${0%/*}/qclip-dom0"
+fi
+
+case "${1-}" in
+  copy) press "${copy_key}"; sleep "${wait}"; press "super+c" ;;
+  cut) press "${cut_key}"; sleep "${wait}"; press "super+c" ;;
+  paste) press "super+v"; sleep "${wait}"; press "${paste_key}" ;;
+  *) echo "usage: qclip copy|cut|paste" >&2; exit 2 ;;
+esac

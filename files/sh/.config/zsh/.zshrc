@@ -506,6 +506,15 @@ bindkey -M vicmd "^E" edit-command-line
 bindkey -M emacs "\033a" change-first-word
 bindkey -M emacs "^XD" describe-key-briefly
 
+function ignore-key { : }
+zle -N ignore-key
+for map in emacs viins vicmd; do
+  bindkey -M "$map" "^[[2;5~" ignore-key
+  bindkey -M "$map" "^[[3;2~" ignore-key
+done
+unset map
+
+
 for binding in ${(f)$(bindkey -M emacs|grep -e '^"\^X')}; do
   bindkey -M viins "${(@Qz)binding}"
 done
