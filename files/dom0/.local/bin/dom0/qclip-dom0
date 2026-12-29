@@ -1,8 +1,9 @@
+#!/usr/bin/python3
+
 ## SPDX-FileCopyrightText: 2026 Radek Janik <cyberwassp@gmail.com>
 ##
-## SPDX-License-Indentifier: AGPL-3.0-or-later
+## SPDX-License-Identifier: AGPL-3.0-or-later
 
-#!/usr/bin/python3
 """Copy the text selected in dom0 to the Qubes global clipboard.
 
 Does the same as "Copy dom0 clipboard" in the clipboard tray icon of Qubes 4.3

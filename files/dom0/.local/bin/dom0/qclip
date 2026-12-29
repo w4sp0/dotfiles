@@ -4,29 +4,34 @@
 ##
 ## SPDX-License-Identifier: AGPL-3.0-or-later
 
+## Copy, cut and paste through the Qubes global clipboard, for i3 in dom0.
+## Usage: qclip copy|cut|paste
+## Idea: qclip from https://git.sr.ht/~sept/seth-salt-states
 set -eu
 
+## Keys that copy, cut and paste inside a qube. Most programs know these.
 copy_key="ctrl+Insert"
-cut_key="ctrl+Delete"
+cut_key="shift+Delete"
 paste_key="shift+Insert"
 
+## Seconds between the two steps. Raise it if an old text is copied.
 wait="0.3"
 
-press() {
-  xdotool key --clearmodifiers "$1";
-}
+press() { xdotool key --clearmodifiers "$1"; }
 
+## Wait until the keys are released, a held Super breaks the next steps.
 sleep 0.5
 win="$(xdotool getactivewindow)"
 
+## In dom0 only copy, to send text out. Never paste into dom0.
 if ! xprop -id "${win}" _QUBES_VMNAME | grep -q '= "'; then
   test "${1-}" = copy || exit 0
   exec "${0%/*}/qclip-dom0"
 fi
 
 case "${1-}" in
-  copy) press "${copy_key}"; sleep "${wait}"; press "super+c" ;;
-  cut) press "${cut_key}"; sleep "${wait}"; press "super+c" ;;
+  copy)  press "${copy_key}";    sleep "${wait}"; press "super+c" ;;
+  cut)   press "${cut_key}";     sleep "${wait}"; press "super+c" ;;
   paste) press "super+v"; sleep "${wait}"; press "${paste_key}" ;;
   *) echo "usage: qclip copy|cut|paste" >&2; exit 2 ;;
 esac
