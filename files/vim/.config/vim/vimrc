@@ -344,9 +344,9 @@ if !has('clipboard_working') && executable('xclip')
   vnoremap <silent> <S-Insert> y:call <SID>ToClipboard()<CR>
 endif
 
-if &term =-# '\(tmux\|screen\)'
-  execute "set <Insert>=\e[2;*-"
-  execute "set <Del>=\e[3;*-"
+if &term =~# '^\(tmux\|screen\)'
+  execute "set <Insert>=\e[2;*~"
+  execute "set <Del>=\e[3;*~"
 endif
 
 nnoremap <Space>r :source $MYVIMRC<Bar>filetype detect<Bar>doau VimEnter<CR>
