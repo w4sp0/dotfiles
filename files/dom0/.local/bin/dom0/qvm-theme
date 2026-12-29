@@ -1,0 +1,104 @@
+#!/usr/bin/python3
+
+# SPDX-FileCopyrightText: 2026 Radek Janik <cyberwassp@gmail.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""Switch all qubes between light and dark.
+
+usage: qvm-theme light|dark|toggle|status
+
+The mode is stored as the feature 'vm-config.theme' of each qube. Qubes that
+are off and new disposables read it when they start, see theme(1) in the
+qube. Running qubes switch at once. Whonix qubes are left out, they should
+all look the same.
+"""
+
+import os
+import subprocess
+import sys
+
+import qubesadmin
+import qubesadmin.exc
+
+FEATURE = "vm-config.theme"
+CLASSES = ("AppVM", "DispVM", "StandaloneVM")
+SKIP_TAGS = ("anon-vm", "anon-gateway")
+STATE = os.path.expanduser("~/.local/state/qvm-theme")
+DOM0_THEME = os.path.expanduser("~/.local/bin/theme")
+COMMAND = """theme="${{HOME}}/.local/bin/theme"
+test -x "${{theme}}" || exit 0
+export DISPLAY="${{DISPLAY:-:0}}"
+"${{theme}}" {mode}
+"${{theme}}" sync
+"""
+
+
+def get_mode():
+    try:
+        with open(STATE, encoding="ascii") as file:
+            mode = file.read().strip()
+    except OSError:
+        mode = ""
+    return mode if mode in ("light", "dark") else "dark"
+
+
+def save_mode(mode):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE, "w", encoding="ascii") as file:
+        file.write(mode + "\n")
+
+
+def switch(qube, mode):
+    """Set the mode of one qube. Return the process if it is running."""
+    if any(tag in qube.tags for tag in SKIP_TAGS):
+        return None
+    qube.features[FEATURE] = mode
+    ## 'internal' are preloaded disposables and those that apply states.
+    if qube.features.get("internal") or qube.get_power_state() != "Running":
+        return None
+    process = qube.run_service(
+        "qubes.VMShell",
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    process.stdin.write(COMMAND.format(mode=mode).encode())
+    process.stdin.close()
+    return process
+
+
+def main(argv):
+    if len(argv) != 1 or argv[0] not in ("light", "dark", "toggle", "status"):
+        sys.exit(__doc__)
+    mode = argv[0]
+    if mode == "status":
+        print(get_mode())
+        return
+    if mode == "toggle":
+        mode = "light" if get_mode() == "dark" else "dark"
+    save_mode(mode)
+
+    if os.access(DOM0_THEME, os.X_OK):
+        subprocess.run([DOM0_THEME, mode], check=False)
+
+    processes = []
+    for qube in qubesadmin.Qubes().domains:
+        if qube.klass not in CLASSES:
+            continue
+        try:
+            processes.append((qube.name, switch(qube, mode)))
+        except (qubesadmin.exc.QubesException, OSError) as error:
+            print(f"{qube.name}: {error}", file=sys.stderr)
+
+    for name, process in processes:
+        if process is None:
+            continue
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            print(f"{name}: no answer", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

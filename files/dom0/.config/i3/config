@@ -1,0 +1,319 @@
+# SPDX-FileCopyrightText: 2026 Radek Janik <cyberwassp@gmail.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# i3 config for dom0, from the default config of i3 and Qubes OS.
+#
+# Please see https://i3wm.org/docs/userguide.html for a complete reference!
+
+set $mod Mod4
+
+include config.d/*.conf
+
+## VARS BEGIN ##
+set $font pango:monospace 8
+
+set $lock i3lock --nofork -c 141414
+
+# Optional: Use amixer as pactl over amplifies volume above 100%.
+#set $audio_raise amixer -q sset Master 10%+ unmute
+#set $audio_lower amixer -q sset Master 10%- unmute
+set $audio_raise pactl set-sink-volume @DEFAULT_SINK@ +10%
+set $audio_lower pactl set-sink-volume @DEFAULT_SINK@ -10%
+set $audio_mute pactl set-sink-mute @DEFAULT_SINK@ toggle
+set $audio_mic_mute pactl set-source-mute @DEFAULT_SOURCE@ toggle
+
+set $terminal qubes-i3-sensible-terminal
+set $console qubes-i3-sensible-terminal console
+
+# start dmenu (a program launcher)
+# j4-dmenu-desktop is not upstreamed but it is much faster.
+set $dmenu_common_args --dmenu="dmenu -l 25 -i -nb \#1a1a1a -nf \#e8e8e8 -sb \#d97b2a -sf \#0f0f0f"
+#set $dmenu i3-dmenu-desktop
+set $dmenu j4-dmenu-desktop
+set $dmenu_extra_args --no-generic --term=qubes-i3-sensible-terminal
+
+#set $desktop_autostart dex-autostart --autostart --environment=i3 --term=qubes-i3-sensible-terminal
+set $desktop_autostart qubes-i3-xdg-autostart
+## VARS END ##
+
+# Font for window titles. Will also be used by the bar unless a different font
+# is used in the bar {} block below.
+font $font
+
+# Adjust borders
+for_window [all] border none
+
+
+# Set focus
+focus_follows_mouse no
+force_display_urgency_hint 1000 ms
+popup_during_fullscreen leave_fullscreen
+focus_on_window_activation urgent
+
+
+# This font is widely installed, provides lots of unicode glyphs, right-to-left
+# text rendering and scalability on retina/hidpi displays (thanks to pango).
+#font pango:DejaVu Sans Mono 8
+
+# The combination of xss-lock, nm-applet and pactl is a popular choice, so
+# they are included here as an example. Modify as you see fit.
+
+# xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
+# screen before suspend. Use loginctl lock-session to lock your screen.
+exec --no-startup-id xss-lock --transfer-sleep-lock -- $lock
+bindsym $mod+Shift+s exec $lock
+
+# Adjust volume.
+bindsym XF86AudioRaiseVolume exec --no-startup-id $audio_raise
+bindsym XF86AudioLowerVolume exec --no-startup-id $audio_lower
+bindsym XF86AudioMute exec --no-startup-id $audio_mute
+bindsym XF86AudioMicMute exec --no-startup-id $audio_mic_mute
+
+client.background       dom0            #c4c4c4
+client.focused          dom0    #f7f7f7 #f5f5f5 #000000 #0a0a0a
+client.focused_inactive dom0    #f7f7f7 #dcdcdc #191919 #232323
+client.unfocused        dom0    #f7f7f7 #c4c4c4 #323232 #3b3b3b
+client.urgent           dom0    #bd2727 #e79e27 #333333 #27bdbd
+
+client.background       red             #841b1b
+client.focused          red     #d06767 #bd2727 #ffffff #27bdbd
+client.focused_inactive red     #d06767 #971f1f #e5e5e5 #1f9797
+client.unfocused        red     #d06767 #841b1b #cccccc #1b8484
+client.urgent           red     #bd2727 #e79e27 #333333 #27bdbd
+
+client.background       orange          #a16e1b
+client.focused          orange  #eebb67 #e79e27 #000000 #2770e7
+client.focused_inactive orange  #eebb67 #b87e1f #191919 #1f59b8
+client.unfocused        orange  #eebb67 #a16e1b #323232 #1b4ea1
+client.urgent           orange  #bd2727 #e79e27 #333333 #27bdbd
+
+client.background       yellow          #a1a023
+client.focused          yellow  #eeec6f #e7e532 #000000 #3234e7
+client.focused_inactive yellow  #eeec6f #b8b728 #191919 #2829b8
+client.unfocused        yellow  #eeec6f #a1a023 #323232 #2324a1
+client.urgent           yellow  #bd2727 #e79e27 #333333 #27bdbd
+
+client.background       green           #3e972c
+client.focused          green   #8be379 #5ad840 #000000 #be40d8
+client.focused_inactive green   #8be379 #48ac33 #191919 #9833ac
+client.unfocused        green   #8be379 #3e972c #323232 #852c97
+client.urgent           green   #bd2727 #e79e27 #333333 #27bdbd
+
+client.background       gray            #636368
+client.focused          gray    #afafb4 #8e8e95 #ffffff #95958e
+client.focused_inactive gray    #afafb4 #717177 #e5e5e5 #777771
+client.unfocused        gray    #afafb4 #636368 #cccccc #686863
+client.urgent           gray    #bd2727 #e79e27 #333333 #27bdbd
+
+client.background       blue            #275197
+client.focused          blue    #739de3 #3874d8 #ffffff #d89c38
+client.focused_inactive blue    #739de3 #2c5cac #e5e5e5 #ac7c2c
+client.unfocused        blue    #739de3 #275197 #cccccc #976d27
+client.urgent           blue    #bd2727 #e79e27 #333333 #27bdbd
+
+client.background       purple          #6f276f
+client.focused          purple  #bb73bb #9f389f #ffffff #389f38
+client.focused_inactive purple  #bb73bb #7f2c7f #e5e5e5 #2c7f2c
+client.unfocused        purple  #bb73bb #6f276f #cccccc #276f27
+client.urgent           purple  #bd2727 #e79e27 #333333 #27bdbd
+
+client.background       black           #141414
+client.focused          black   #5b5b5b #333333 #ffffff #cccccc
+client.focused_inactive black   #5b5b5b #1e1e1e #e5e5e5 #e1e1e1
+client.unfocused        black   #5b5b5b #141414 #cccccc #ebebeb
+client.urgent           black   #bd2727 #e79e27 #333333 #27bdbd
+
+# use these keys for focus, movement, and resize directions when reaching for
+# the arrows is not convenient
+set $up k
+set $down j
+set $left h
+set $right l
+
+# use Mouse+$mod to drag floating windows to their wanted position
+floating_modifier $mod
+
+# start a terminal in the domain of the currently active window
+bindsym $mod+Return exec $terminal
+bindsym $mod+Shift+Return exec $console
+
+# kill focused window
+bindsym $mod+q kill
+
+# kill focused VM
+bindsym $mod+Shift+q exec ~/.local/bin/dom0/qvm-xshutdown
+
+# start dmenu (a program launcher)
+bindsym $mod+d exec --no-startup-id LANG=C $dmenu $dmenu_common_args $dmenu_extra_args
+
+# add a key for standard qubes menu too
+bindsym $mod+Shift+d exec --no-startup-id qubes-app-menu
+
+# change focus
+bindsym $mod+$left focus left
+bindsym $mod+$down focus down
+bindsym $mod+$up focus up
+bindsym $mod+$right focus right
+
+# alternatively, you can use the cursor keys:
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# move focused window
+bindsym $mod+Shift+$left move left
+bindsym $mod+Shift+$down move down
+bindsym $mod+Shift+$up move up
+bindsym $mod+Shift+$right move right
+
+# alternatively, you can use the cursor keys:
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# split in horizontal orientation
+bindsym $mod+semicolon split h
+
+# split in vertical orientation
+bindsym $mod+Shift+v split v
+
+# enter fullscreen mode for the focused container
+bindsym $mod+f fullscreen toggle
+
+# change container layout (stacked, tabbed, toggle split)
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+
+# toggle tiling / floating
+bindsym $mod+minus floating toggle
+
+# change focus between tiling / floating windows
+bindsym $mod+space focus mode_toggle
+
+# focus the parent container
+bindsym $mod+a focus parent
+
+# focus the child container
+#bindsym $mod+d focus child
+
+# move the currently focused window to the scratchpad
+bindsym $mod+Shift+t move scratchpad
+
+# Show the next scratchpad window or hide the focused scratchpad window.
+# If there are multiple scratchpad windows, this command cycles through them.
+bindsym $mod+t scratchpad show; [con_id="__focused__" floating] resize set 900 500; [con_id="__focused__" floating] move position cursor
+
+# Define names for default workspaces for which we configure key bindings later on.
+# We use variables to avoid repeating the names in multiple places.
+set $ws0 "0"
+set $ws1 "1"
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $ws10 "10"
+set $ws11 "11"
+set $ws12 "12"
+set $ws13 "13"
+set $ws14 "14"
+set $ws15 "15"
+set $ws16 "16"
+set $ws17 "17"
+set $ws18 "18"
+set $ws19 "19"
+
+# switch to workspace. The numbers are control groups, see config.d/rts.conf.
+workspace_auto_back_and_forth yes
+bindsym $mod+Tab workspace next
+bindsym $mod+Shift+Tab workspace prev
+bindsym $mod+F10 workspace number $ws10
+bindsym $mod+F5 workspace number $ws15
+bindsym $mod+F6 workspace number $ws16
+bindsym $mod+F7 workspace number $ws17
+bindsym $mod+F8 workspace number $ws18
+bindsym $mod+F9 workspace number $ws19
+
+# move focused container to workspace
+bindsym $mod+Shift+F5 move container to workspace number $ws15
+bindsym $mod+Shift+F6 move container to workspace number $ws16
+bindsym $mod+Shift+F7 move container to workspace number $ws17
+bindsym $mod+Shift+F8 move container to workspace number $ws18
+bindsym $mod+Shift+F9 move container to workspace number $ws19
+
+# switch all qubes between light and dark
+bindsym $mod+F1 exec --no-startup-id ~/.local/bin/dom0/qvm-theme toggle
+
+# toggle status bar visibility
+bindsym $mod+Shift+b bar mode toggle
+
+# reload the configuration file
+bindsym $mod+Shift+c reload
+# restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
+bindsym $mod+Shift+r restart
+# exit i3 (logs you out of your X session)
+bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
+
+# resize window (you can also use the mouse for that)
+mode "resize" {
+        # These bindings trigger as soon as you enter the resize mode
+
+        # Pressing left will shrink the window's width.
+        # Pressing right will grow the window's width.
+        # Pressing up will shrink the window's height.
+        # Pressing down will grow the window's height.
+        bindsym $left resize shrink width 10 px or 10 ppt
+        bindsym $down resize grow height 10 px or 10 ppt
+        bindsym $up resize shrink height 10 px or 10 ppt
+        bindsym $right resize grow width 10 px or 10 ppt
+
+        # same bindings, but for the arrow keys
+        bindsym Left resize shrink width 10 px or 10 ppt
+        bindsym Down resize grow height 10 px or 10 ppt
+        bindsym Up resize shrink height 10 px or 10 ppt
+        bindsym Right resize grow width 10 px or 10 ppt
+
+        # back to normal: Enter or Escape or $mod+r
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+z mode "default"
+}
+
+bindsym $mod+z mode "resize"
+
+# Start i3bar to display a workspace bar (plus the system information i3status
+# finds out, if available)
+bar {
+        status_command qubes-i3status
+        position top
+        colors {
+            background #1a1a1a
+            statusline #e8e8e8
+            separator  #666666
+
+            #class               #border #backgr #text
+            focused_workspace    #d97b2a #d97b2a #0f0f0f
+            active_workspace     #242424 #242424 #e8e8e8
+            inactive_workspace   #1a1a1a #1a1a1a #666666
+            urgent_workspace     #f5a623 #f5a623 #0f0f0f
+        }
+}
+
+# Avoids screen size fingerprinting
+for_window [title="Tor Browser"] floating enable
+for_window [instance="zenity"] floating enable
+
+# Make sure all xdg autostart entries are started, this is (among other things)
+# necessary to make sure transient vm's come up
+exec --no-startup-id $desktop_autostart
+
+# Start dunst explicitly, bus activation can't work if there are multiple providers
+exec --no-startup-id dunst
+# vim: ft=i3config

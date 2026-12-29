@@ -74,6 +74,7 @@ Commands:
   status        Print the current mode. Default when no command is given.
   reload        Re-apply the current mode, after editing a theme file.
   tty           Paint only this terminal in the current mode.
+  sync          Follow the mode set in dom0 by qvm-theme, if it changed.
   -h, --help    Show this help.
 
 What it changes:
@@ -262,7 +263,8 @@ load_colors(){
 ## stderr is redirected first so that a missing controlling terminal fails
 ## quietly: the shell reports a failed redirection on the stderr in effect.
 apply_own_tty(){
-  load_colors "$(get_mode)"
+  mode="$(get_mode)"
+  load_colors "${mode}"
   own_palette="$(palette_sequence "${palette}")"
   printf '%s\033]10;%s\007\033]11;%s\007\033]12;%s\007' \
     "${own_palette}" "${fg}" "${bg}" "${cursor}" \
@@ -290,6 +292,30 @@ set_mode(){
   printf '%s\n' "${new_mode}"
 }
 
+## In Qubes OS, dom0 sets the mode of all qubes with the feature
+## 'vm-config.theme'. Follow it once per change, so that a mode chosen in
+## this qube stays until dom0 changes it again.
+sync_mode(){
+  command -v qubesdb-read >/dev/null 2>&1 || return 0
+  dom0_mode="$(qubesdb-read /vm-config/theme 2>/dev/null || true)"
+  case "${dom0_mode}" in
+    light|dark) ;;
+    *) return 0;;
+  esac
+
+  seen_mode=""
+  if test -r "${state_dir}/dom0-mode"; then
+    read -r seen_mode < "${state_dir}/dom0-mode" || seen_mode=""
+  fi
+  test "${dom0_mode}" != "${seen_mode}" || return 0
+
+  mkdir -p -- "${state_dir}"
+  printf '%s\n' "${dom0_mode}" > "${state_dir}/dom0-mode"
+  mode="$(get_mode)"
+  test "${dom0_mode}" != "${mode}" || return 0
+  set_mode "${dom0_mode}" >/dev/null
+}
+
 case "${1:-status}" in
   -h|--help|help) show_help;;
   status) get_mode;;
@@ -298,7 +324,11 @@ case "${1:-status}" in
     set_mode "${mode}" >/dev/null
     ;;
   dark|light) set_mode "${1}" >/dev/null;;
-  tty) apply_own_tty;;
+  sync) sync_mode;;
+  tty)
+    sync_mode
+    apply_own_tty
+    ;;
   toggle)
     mode="$(get_mode)"
     case "${mode}" in

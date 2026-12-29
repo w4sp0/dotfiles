@@ -1,0 +1,18 @@
+#!/bin/sh
+
+# SPDX-FileCopyrightText: 2026 Radek Janik <cyberwassp@gmail.com>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+## Shut down the qube of the focused window.
+set -eu
+
+window="$(xdotool getactivewindow)"
+qube="$(xprop -id "${window}" _QUBES_VMNAME | sed -n 's/.*= "\(.*\)"$/\1/p')"
+
+if test -z "${qube}"; then
+  printf '%s\n' "${0##*/}: window ${window} is not from a qube" >&2
+  exit 1
+fi
+
+exec qvm-shutdown -- "${qube}"
