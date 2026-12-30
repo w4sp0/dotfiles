@@ -101,9 +101,9 @@ UXTerm*.scrollBar: false
 #ifdef MONOSIZE
 *.faceSize: MONOSIZE
 #else
-*.faceSize: 12
+*.faceSize: 10
 #endif
-*.faceSize1: 10
+*.faceSize1: 8
 *.faceSize2: 12
 *.faceSize3: 14
 *.faceSize4: 17
