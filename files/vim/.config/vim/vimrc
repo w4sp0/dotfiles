@@ -344,7 +344,7 @@ nnoremap ,P "0P
 vnoremap <S-Del> "+x
 vnoremap <C-Insert> "+y
 noremap  <script> <S-Insert> "+gP
-noremap! <script> <S-Insert> <C-R><C-R>+
+noremap! <script> <C-Insert> <C-R><C-R>+
 
 if !has('clipboard_working') && executable('xclip')
   function! s:ToClipboard() abort
