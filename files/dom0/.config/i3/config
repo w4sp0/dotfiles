@@ -43,6 +43,7 @@ font $font
 
 # Adjust borders
 for_window [all] border none
+gaps inner 2
 
 
 # Set focus
