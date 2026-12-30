@@ -24,7 +24,7 @@ set $audio_mute pactl set-sink-mute @DEFAULT_SINK@ toggle
 set $audio_mic_mute pactl set-source-mute @DEFAULT_SOURCE@ toggle
 
 set $terminal qubes-i3-sensible-terminal
-set $console qubes-i3-sensible-terminal console
+set $console xterm
 
 # start dmenu (a program launcher)
 # j4-dmenu-desktop is not upstreamed but it is much faster.
