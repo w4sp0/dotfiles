@@ -250,7 +250,7 @@ bindsym $mod+Shift+F8 move container to workspace number $ws18
 bindsym $mod+Shift+F9 move container to workspace number $ws19
 
 # switch all qubes between light and dark
-bindsym $mod+F1 exec --no-startup-id ~/.local/bin/dom0/qvm-theme toggle
+bindsym $mod+Ctrl+t exec --no-startup-id ~/.local/bin/dom0/qvm-theme toggle
 
 # toggle status bar visibility
 bindsym $mod+Shift+b bar mode toggle
