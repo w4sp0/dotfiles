@@ -344,14 +344,14 @@ nnoremap ,P "0P
 vnoremap <S-Del> "+x
 vnoremap <C-Insert> "+y
 noremap  <script> <S-Insert> "+gP
-noremap! <script> <C-Insert> <C-R><C-R>+
+noremap! <script> <S-Insert> <C-R><C-R>+
 
 if !has('clipboard_working') && executable('xclip')
   function! s:ToClipboard() abort
     call system('xclip -i -sel clip >/dev/null 2>&1', getreg('"'))
   endfunction
   vnoremap <silent> <S-Del> d:call <SID>ToClipboard()<CR>
-  vnoremap <silent> <S-Insert> y:call <SID>ToClipboard()<CR>
+  vnoremap <silent> <C-Insert> y:call <SID>ToClipboard()<CR>
 endif
 
 if &term =~# '^\(tmux\|screen\)'
